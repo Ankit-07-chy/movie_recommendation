@@ -137,6 +137,4 @@ http://localhost:8000
 - If the app fails to start with missing pickle files, confirm that `model/data.pkl`, `model/tfidf.pkl`, and `model/X_text.pkl` exist and are accessible.
 - If the UI cannot connect, verify `uvicorn` is running and you are using the correct host/port.
 
-## License
 
-No license specified.
