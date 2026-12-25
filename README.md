@@ -13,9 +13,13 @@ A simple movie recommendation web app built with FastAPI and a lightweight sciki
   - `recommendation.py` - Recommendation logic using precomputed TF-IDF vectors and cosine similarity.
   - `model_create.ipynb` - Notebook for creating or experimenting with the model preprocessing and training pipeline.
 - `dataset/`
-  - `data_scrape.py` - Placeholder script for dataset scraping or preparation.
+  - `movies.csv` - Bundled movie catalog (title, genres, tagline, keywords, overview).
+  - `data_scrape.py` - Placeholder script for extending the dataset.
+- `model/build_model.py` - Rebuilds the pickled model artifacts from `dataset/movies.csv`.
+- `api/index.py` - Serverless entry point for Vercel (adapts FastAPI/ASGI to WSGI).
 - `requirements.txt` - Python dependencies.
 - `Dockerfile` - Docker configuration to containerize the app.
+- `vercel.json` - Routes all requests to the serverless function on Vercel.
 
 ## Features
 
@@ -29,12 +33,16 @@ A simple movie recommendation web app built with FastAPI and a lightweight sciki
 
 - Python 3.12+
 - `requirements.txt` dependencies installed.
-- The model module expects the following precomputed artifacts in the `model/` directory:
+- The model module loads these precomputed artifacts from the `model/` directory:
   - `data.pkl`
   - `tfidf.pkl`
   - `X_text.pkl`
 
-> Note: These pickle artifacts are required for `model/recommendation.py` to function and are not included in this repository snapshot.
+> They ship with the repository. To rebuild them after editing `dataset/movies.csv`, run:
+>
+> ```powershell
+> python model/build_model.py
+> ```
 
 ## Install and Run Locally
 
@@ -106,6 +114,14 @@ Returns a simple service health check:
 }
 ```
 
+## Deploy to Vercel
+
+The repository is wired for Vercel's Python runtime. `vercel.json` routes every request to the serverless function in `api/index.py`, which adapts the FastAPI app (ASGI) to WSGI with `a2wsgi`.
+
+1. Push the repository to GitHub and import it into Vercel (or use the existing project link).
+2. Vercel installs `requirements.txt` automatically and deploys the app.
+3. The app is served at your project's `.vercel.app` URL. Every push to `main` updates production; pushes to other branches create preview URLs.
+
 ## Docker
 
 Build the Docker image:
@@ -134,7 +150,7 @@ http://localhost:8000
 
 ## Troubleshooting
 
-- If the app fails to start with missing pickle files, confirm that `model/data.pkl`, `model/tfidf.pkl`, and `model/X_text.pkl` exist and are accessible.
+- If the app fails to start with missing pickle files, confirm that `model/data.pkl`, `model/tfidf.pkl`, and `model/X_text.pkl` exist, or regenerate them with `python model/build_model.py`.
 - If the UI cannot connect, verify `uvicorn` is running and you are using the correct host/port.
 
 
